@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#571B44">
+  <title>Il mio Diario — Il mio spazio</title>
+  <meta name="description" content="Il tuo diario della gratitudine quotidiano. Il tuo spazio personale.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bordeaux: #571B44;
+      --avorio: #F5ECD7;
+      --nero: #0d0008;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bordeaux);
+      min-height: 100vh;
+      font-family: 'Cormorant Garamond', serif;
+      color: var(--avorio);
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 5rem;
+    }
+
+    /* HEADER */
+    .diary-header {
+      text-align: center;
+      padding-bottom: 1.5rem;
+      border-bottom: 0.5px solid rgba(245,236,215,0.3);
+      margin-bottom: 1.8rem;
+    }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--avorio);
+      margin-bottom: 6px;
+      font-family: 'EB Garamond', serif;
+    }
+    .diary-header h1 {
+      font-size: 30px;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--avorio);
+      letter-spacing: 1px;
+      line-height: 1.2;
+    }
+
+    /* STREAK */
+    .streak-bar {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 1.8rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .streak-day {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: rgba(245,236,215,0.1);
+      border: 0.5px solid rgba(245,236,215,0.2);
+    }
+    .streak-day.done { background: rgba(245,236,215,0.3); border-color: rgba(245,236,215,0.6); }
+    .streak-day.today { background: var(--avorio); border-color: var(--avorio); }
+    .streak-label {
+      font-size: 11px; color: var(--avorio); letter-spacing: 1px;
+      text-transform: uppercase; font-family: 'EB Garamond', serif; margin-left: 4px;
+    }
+
+    /* QUOTE */
+    .mood-quote {
+      background: rgba(245,236,215,0.08);
+      border-left: 2px solid rgba(245,236,215,0.4);
+      padding: 12px 16px;
+      margin-bottom: 1.8rem;
+      font-style: italic;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--avorio);
+      display: none;
+    }
+
+    /* DATE NAV */
+    .date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      gap: 12px;
+    }
+    .date-display { font-size: 14px; color: var(--avorio); font-style: italic; }
+    .nav-btn {
+      background: var(--nero);
+      border: none;
+      color: var(--avorio);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 1px;
+      border-radius: 2px;
+      padding: 5px 14px;
+      transition: opacity 0.2s;
+    }
+    .nav-btn:hover { opacity: 0.8; }
+
+    /* SECTIONS */
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--avorio);
+      margin-bottom: 6px;
+      font-family: 'EB Garamond', serif;
+    }
+    .diary-section { margin-bottom: 1.6rem; }
+    .section-title {
+      font-size: 16px;
+      font-weight: 400;
+      font-style: italic;
+      color: var(--avorio);
+      margin-bottom: 8px;
+    }
+
+    /* INPUTS */
+    textarea {
+      width: 100%;
+      background: rgba(245,236,215,0.06);
+      border: 0.5px solid rgba(245,236,215,0.3);
+      color: var(--avorio);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px;
+      line-height: 1.7;
+      padding: 10px 12px;
+      resize: none;
+      border-radius: 2px;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    textarea::placeholder { color: rgba(245,236,215,0.5); font-style: italic; }
+    textarea:focus { border-color: rgba(245,236,215,0.55); background: rgba(245,236,215,0.09); }
+
+    .gratitude-row { display: flex; gap: 8px; margin-bottom: 6px; align-items: center; }
+    .gratitude-num { font-size: 13px; color: var(--avorio); min-width: 16px; font-style: italic; padding-top: 8px; }
+    .gratitude-input {
+      flex: 1;
+      background: rgba(245,236,215,0.06);
+      border: none;
+      border-bottom: 0.5px solid rgba(245,236,215,0.35);
+      color: var(--avorio);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px;
+      padding: 6px 4px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .gratitude-input::placeholder { color: rgba(245,236,215,0.5); font-style: italic; }
+    .gratitude-input:focus { border-bottom-color: rgba(245,236,215,0.65); }
+
+    /* MOOD */
+    .energy-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .energy-dot {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: 0.5px solid rgba(245,236,215,0.35);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      transition: all 0.2s;
+      background: transparent;
+    }
+    .energy-dot:hover { border-color: rgba(245,236,215,0.6); transform: scale(1.1); }
+    .energy-dot.active { border-color: var(--avorio); background: rgba(245,236,215,0.18); transform: scale(1.05); }
+
+    /* CHIPS */
+    .intentions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .intention-chip {
+      background: var(--nero);
+      border: 2px solid transparent;
+      padding: 9px 10px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 14px;
+      color: var(--avorio);
+      cursor: pointer;
+      transition: all 0.15s;
+      border-radius: 2px;
+      text-align: center;
+      font-weight: 600;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .intention-chip:hover { opacity: 0.85; }
+    .intention-chip.active {
+      background: #000;
+      border-color: var(--avorio);
+      color: var(--avorio);
+    }
+
+    /* DIVIDER */
+    .divider { border: none; border-top: 0.5px solid rgba(245,236,215,0.18); margin: 1.8rem 0; }
+
+    /* SAVE ROW */
+    .save-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .save-btn {
+      background: var(--nero);
+      border: none;
+      color: var(--avorio);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 14px;
+      font-style: italic;
+      letter-spacing: 1px;
+      padding: 9px 20px;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: opacity 0.2s;
+    }
+    .save-btn:hover { opacity: 0.8; }
+    .save-btn.primary { font-weight: 600; font-style: normal; }
+    .save-status { font-size: 13px; color: var(--avorio); font-style: italic; }
+
+    /* PAST ENTRIES */
+    .past-entries-section { margin-top: 2rem; }
+    .past-toggle {
+      background: transparent; border: none; color: var(--avorio);
+      font-family: 'Cormorant Garamond', serif; font-size: 13px;
+      font-style: italic; cursor: pointer; letter-spacing: 1px; padding: 0;
+    }
+    .past-toggle:hover { opacity: 0.8; }
+    .past-list { margin-top: 12px; display: none; }
+    .past-list.open { display: block; }
+    .past-entry-item {
+      padding: 10px 0;
+      border-bottom: 0.5px solid rgba(245,236,215,0.15);
+      cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      transition: opacity 0.2s;
+    }
+    .past-entry-item:hover { opacity: 0.8; }
+    .entry-date-label { font-size: 13px; font-style: italic; color: var(--avorio); }
+    .entry-preview { font-size: 12px; color: rgba(245,236,215,0.65); margin-top: 2px; }
+    .entry-arrow { font-size: 12px; color: var(--avorio); }
+
+    /* FOOTER */
+    .diary-footer {
+      text-align: center;
+      margin-top: 3rem;
+      font-size: 12px;
+      color: rgba(245,236,215,0.35);
+      font-style: italic;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 480px) {
+      .container { padding: 1.5rem 1rem 4rem; }
+      .diary-header h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="diary-header">
+    <div class="eyebrow">il mio spazio</div>
+    <h1>🌙 Il mio diario ☕</h1>
+  </div>
+
+  <div class="streak-bar" id="streakBar"></div>
+
+  <div id="moodQuote" class="mood-quote"></div>
+
+  <div class="date-row">
+    <button class="nav-btn" id="prevDay">← ieri</button>
+    <span class="date-display" id="dateDisplay"></span>
+    <button class="nav-btn" id="nextDay">domani →</button>
+  </div>
+
+  <div class="diary-section">
+    <div class="section-label">umore del momento</div>
+    <div class="energy-row">
+      <button class="energy-dot" data-mood="✨" title="Luminosa">✨</button>
+      <button class="energy-dot" data-mood="🔥" title="In fiamma">🔥</button>
+      <button class="energy-dot" data-mood="🌿" title="Radicata">🌿</button>
+      <button class="energy-dot" data-mood="🌊" title="In flusso">🌊</button>
+      <button class="energy-dot" data-mood="☁️" title="Annuvolata">☁️</button>
+      <button class="energy-dot" data-mood="🌑" title="In silenzio">🌑</button>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="diary-section">
+    <div class="section-title">☕ tre cose per cui sono grata oggi</div>
+    <div class="gratitude-row"><span class="gratitude-num">i.</span><input class="gratitude-input" placeholder="anche la più piccola conta..." data-g="0"></div>
+    <div class="gratitude-row"><span class="gratitude-num">ii.</span><input class="gratitude-input" placeholder="cerca bene, è lì..." data-g="1"></div>
+    <div class="gratitude-row"><span class="gratitude-num">iii.</span><input class="gratitude-input" placeholder="anche se oggi è stato difficile..." data-g="2"></div>
+  </div>
+
+  <div class="diary-section">
+    <div class="section-title">🌙 cosa ho fatto di bello per me</div>
+    <textarea id="selfCare" rows="2" placeholder="anche solo un respiro intenzionale vale..."></textarea>
+  </div>
+
+  <div class="diary-section">
+    <div class="section-title">✦ la mia parola di oggi</div>
+    <textarea id="wordOfDay" rows="1" placeholder="una sola parola per questa giornata..."></textarea>
+  </div>
+
+  <div class="diary-section">
+    <div class="section-title">◇ cosa mi ha sfidato — e cosa ho imparato</div>
+    <textarea id="lesson" rows="3" placeholder="non si tratta di essere perfetta. si tratta di essere autentica..."></textarea>
+  </div>
+
+  <div class="diary-section">
+    <div class="section-title">→ domani, una sola intenzione</div>
+    <textarea id="intention" rows="2" placeholder="piccola, concreta, tua..."></textarea>
+  </div>
+
+  <div class="diary-section">
+    <div class="section-label">quanto ho investito oggi in ciò che conta</div>
+    <div class="intentions-grid">
+      <button class="intention-chip" data-area="creazione">scrittura / creazione</button>
+      <button class="intention-chip" data-area="corpo">corpo / cura</button>
+      <button class="intention-chip" data-area="anima">anima / studio</button>
+      <button class="intention-chip" data-area="connessione">connessione</button>
+    </div>
+  </div>
+
+  <div class="diary-section">
+    <div class="section-title">✍ libero — scrivi senza censure</div>
+    <textarea id="freeWrite" rows="5" placeholder="questo spazio è solo tuo. nessuno guarda. scrivi quello che vuoi..."></textarea>
+  </div>
+
+  <hr class="divider">
+
+  <div class="save-row">
+    <span class="save-status" id="saveStatus">nessuna modifica</span>
+    <div style="display:flex;gap:8px;">
+      <button class="save-btn" id="clearBtn">cancella tutto</button>
+      <button class="save-btn primary" id="saveBtn">salva la pagina ✓</button>
+    </div>
+  </div>
+
+  <div class="past-entries-section" id="pastSection" style="display:none;">
+    <button class="past-toggle" id="pastToggle">↑ pagine precedenti</button>
+    <div class="past-list" id="pastList"></div>
+  </div>
+
+  <div class="diary-footer"></div>
+
+</div>
+
+<script>
+  const QUOTES_BY_DATE = {
+  '01-01': 'Gennaio non è un foglio bianco. È una seconda possibilità travestita da lunedì.',
+  '01-02': 'Non devi ricominciare da zero. Ricominci da tutto quello che sai già.',
+  '01-03': 'Il nuovo anno non ti chiede di essere diversa. Ti chiede di essere più te.',
+  '01-04': 'Cosa vuoi smettere di rimandare? Inizia oggi, anche male.',
+  '01-05': 'La libertà non è assenza di paura. È scegliere comunque.',
+  '01-06': 'Gennaio è il mese del numero 1. Ogni inizio conta — anche il più piccolo.',
+  '01-07': 'Non fare promesse al futuro. Fa\' una cosa adesso.',
+  '01-08': 'Il freddo di gennaio è onesto. Non finge di essere primavera.',
+  '01-09': 'Scrivi quello che vuoi. Non quello che pensi di dover volere.',
+  '01-10': 'La gratitudine non è per i giorni facili. È per quelli in cui sei sopravvissuta.',
+  '01-11': 'Smettila di aspettare di sentirti pronta. La prontezza arriva dopo, non prima.',
+  '01-12': 'Ogni mattina è un voto a te stessa. Cosa stai votando oggi?',
+  '01-13': 'Il silenzio di gennaio è un invito, non una punizione.',
+  '01-14': 'Non hai bisogno di un piano perfetto. Hai bisogno di un primo passo.',
+  '01-15': 'Il coraggio si allena. Anche solo alzandosi dal letto nei giorni grigi.',
+  '01-16': 'Sei già nella direzione giusta. Anche se non lo sembra.',
+  '01-17': 'Capricorno insegna: la disciplina è un atto d\'amore verso se stesse.',
+  '01-18': 'Non tutto quello che lasci andare è una perdita.',
+  '01-19': 'Gennaio è il momento di scegliere, non di sognare.',
+  '01-20': 'Il numero 1 governa l\'inizio. Tu sei già l\'inizio di qualcosa di grande.',
+  '01-21': 'Non chiedere il permesso per occupare spazio.',
+  '01-22': 'Scegliti. Ogni giorno. Anche quando è scomodo.',
+  '01-23': 'Il cambiamento non bussa. Entra mentre stai facendo altro.',
+  '01-24': 'Cosa ti farebbe sentire fiera di te a fine giornata?',
+  '01-25': 'Acquario si avvicina: prepara la mente a pensieri nuovi.',
+  '01-26': 'Non devi brillare ogni giorno. Devi solo non spegnerti.',
+  '01-27': 'Il respiro è già un atto di cura. Hai già iniziato.',
+  '01-28': 'Ogni piccola scelta è un mattone. Cosa stai costruendo?',
+  '01-29': 'La routine non è prigione. È il terreno su cui cresce la libertà.',
+  '01-30': 'Chiudi gennaio sapendo una cosa in più su te stessa.',
+  '01-31': 'Cosa hai imparato questo mese? Anche una sola cosa conta.',
+  '02-01': 'Acquario: rompi lo schema. Anche uno solo, anche oggi.',
+  '02-02': 'L\'amore più urgente è quello che hai per te stessa.',
+  '02-03': 'Febbraio è corto ma intenso. Come le cose che contano davvero.',
+  '02-04': 'Non aspettare San Valentino per dirti che ti vuoi bene.',
+  '02-05': 'Il numero 2 parla di relazioni. Come stai con te stessa?',
+  '02-06': 'Cosa nutri ogni giorno? Quello crescerà.',
+  '02-07': 'Non sei obbligata a essere felice. Sei obbligata a essere onesta.',
+  '02-08': 'La cura di sé non è egoismo. È la fonte da cui tutto parte.',
+  '02-09': 'Pesci si avvicina: lascia che l\'intuizione parli prima della mente.',
+  '02-10': 'Cosa stai trattenendo che potrebbe andare?',
+  '02-11': 'L\'amore vero non chiede di essere meno. Ti chiede di essere di più.',
+  '02-12': 'Febbraio insegna: anche i mesi corti lasciano il segno.',
+  '02-13': 'Scrivere è un atto di coraggio. Anche solo per te.',
+  '02-14': 'Cosa hai fatto oggi che non avresti fatto ieri?',
+  '02-15': 'Non tutto si spiega. Alcune cose si sentono e basta.',
+  '02-16': 'Sii gentile con te stessa come lo saresti con la tua migliore amica.',
+  '02-17': 'Il passato non ti definisce. Ti ha preparata.',
+  '02-18': 'Ogni lacrima è informazione. Cosa ti sta dicendo?',
+  '02-19': 'Pesci: l\'immaginazione è uno strumento, non una fuga.',
+  '02-20': 'Cosa ameresti di te stessa se solo te lo permettessi?',
+  '02-21': 'Non devi guadagnarti il riposo. Il riposo è un diritto.',
+  '02-22': 'Febbraio è il mese di imparare ad amare senza perdere se stesse.',
+  '02-23': 'Anche un no detto con amore è un atto di cura.',
+  '02-24': 'Cosa farebbe oggi la versione più coraggiosa di te?',
+  '02-25': 'Il cuore sa prima della testa. Impara ad ascoltarlo.',
+  '02-26': 'Non essere dura con te stessa per i giorni persi. Riparti.',
+  '02-27': 'La gratitudine cambia la prospettiva, non la realtà. E va bene così.',
+  '02-28': 'Chiudi febbraio con una parola che ti descrive in questo momento.',
+  '03-01': 'Marzo porta il risveglio. Cosa vuole sbocciare in te?',
+  '03-02': 'Pesci: la sensibilità è forza, non debolezza.',
+  '03-03': 'La primavera non chiede il permesso di arrivare.',
+  '03-04': 'Cosa hai seminato in inverno che ora vuole crescere?',
+  '03-05': 'Ariete si avvicina: prepara il fuoco.',
+  '03-06': 'Il numero 3 è creatività. Cosa vuoi creare?',
+  '03-07': 'Non aspettare condizioni perfette. Inizia nel mezzo del caos.',
+  '03-08': 'Marzo è il mese del coraggio che torna.',
+  '03-09': 'Ogni germoglio ha passato l\'inverno sotto terra. Come te.',
+  '03-10': 'Cosa ti rende viva? Fallo oggi, anche in piccolo.',
+  '03-11': 'Ariete: agisci prima di pensarci troppo.',
+  '03-12': 'La tua energia è una risorsa. Come la stai usando?',
+  '03-13': 'Non devi fiorire tutta insieme. Un petalo alla volta va benissimo.',
+  '03-14': 'Il cambiamento esteriore inizia sempre dentro.',
+  '03-15': 'Cosa vorresti che qualcuno ti dicesse oggi? Dillo tu a te stessa.',
+  '03-16': 'Marzo insegna: dopo il freddo, sempre la luce.',
+  '03-17': 'Il numero 3 governa l\'espressione. Cosa vuoi dire al mondo?',
+  '03-18': 'Non rimandare la versione di te che vuoi diventare.',
+  '03-19': 'La primavera è il coraggio della natura. Hai lo stesso coraggio.',
+  '03-20': 'Cosa ti ha sorpresa di te stessa ultimamente?',
+  '03-21': 'Ariete non aspetta. Neanche tu dovresti.',
+  '03-22': 'Ogni giorno è un nuovo tentativo. Non un nuovo fallimento.',
+  '03-23': 'Cosa stai imparando in questo periodo? Anche se fa male.',
+  '03-24': 'Il risveglio non è sempre dolce. A volte è necessario.',
+  '03-25': 'Toro si avvicina: pensa a cosa vuoi costruire con solidità.',
+  '03-26': 'La gratitudine per il cambiamento è la più coraggiosa.',
+  '03-27': 'Non devi avere tutto chiaro. Devi solo andare avanti.',
+  '03-28': 'Marzo finisce. Cosa porti con te nel prossimo mese?',
+  '03-29': 'Cosa ti rende unica? Non rispondere \'niente\'.',
+  '03-30': 'Il sole di marzo è una promessa. Credici.',
+  '03-31': 'Chiudi marzo con un gesto concreto verso il tuo sogno.',
+  '04-01': 'Toro: costruisci qualcosa che duri.',
+  '04-02': 'Aprile è il mese della concretezza. Cosa stai rendendo reale?',
+  '04-03': 'La pioggia di aprile non è un ostacolo. È nutrimento.',
+  '04-04': 'Il numero 4 parla di fondamenta. Su cosa stai costruendo?',
+  '04-05': 'Non basta sognare. Bisogna anche fare.',
+  '04-06': 'Toro insegna: la pazienza è produttiva, non passiva.',
+  '04-07': 'Cosa vale davvero la pena del tuo tempo?',
+  '04-08': 'Aprile: rallenta abbastanza da sentire cosa ti serve.',
+  '04-09': 'La costanza batte il talento quando il talento non si allena.',
+  '04-10': 'Gemelli si avvicina: prepara la mente alla curiosità.',
+  '04-11': 'Non tutto deve essere urgente. Alcune cose crescono lentamente.',
+  '04-12': 'Il tuo corpo sa. Stai ascoltando?',
+  '04-13': 'Aprile è il mese in cui le idee diventano piani.',
+  '04-14': 'Il numero 4 è stabilità. Cosa ti dà sicurezza?',
+  '04-15': 'Non serve correre. Serve andare nella direzione giusta.',
+  '04-16': 'Toro: il piacere è sacro, non un lusso.',
+  '04-17': 'Cosa hai costruito questo mese di cui sei fiera?',
+  '04-18': 'Anche le piccole abitudini cambiano la vita. Quale aggiungi oggi?',
+  '04-19': 'La disciplina è la forma più alta di rispetto per te stessa.',
+  '04-20': 'Aprile porta chiarezza. Cosa vedi ora che prima non vedevi?',
+  '04-21': 'Non devi giustificare i tuoi bisogni. Esistono e basta.',
+  '04-22': 'Il tuo valore non dipende dalla tua produttività.',
+  '04-23': 'Cosa stai nutrendo? Il dubbio o la fiducia?',
+  '04-24': 'Gemelli: due voci dentro di te. Quale ascolti?',
+  '04-25': 'Aprile insegna che la bellezza cresce anche nel fango.',
+  '04-26': 'Cosa renderebbe questa settimana significativa?',
+  '04-27': 'Non aspettare la motivazione. Inizia e lei arriverà dopo.',
+  '04-28': 'Il cambiamento lento è ancora cambiamento.',
+  '04-29': 'Cosa lasci andare con aprile?',
+  '04-30': 'Chiudi il mese con gratitudine per chi sei diventata.',
+  '05-01': 'Gemelli: la mente è uno strumento, non il tuo padrone.',
+  '05-02': 'Maggio fiorisce. Anche tu stai fiorendo, anche se non lo vedi.',
+  '05-03': 'Il numero 5 è libertà e movimento. Dove vuoi andare?',
+  '05-04': 'Non devi scegliere tra chi sei e chi vuoi diventare. Puoi essere entrambe.',
+  '05-05': 'Gemelli insegna: la curiosità è un superpotere.',
+  '05-06': 'Maggio è il mese di dire sì alle cose giuste.',
+  '05-07': 'Cosa ti fa sentire leggera? Fallo di più.',
+  '05-08': 'Cancro si avvicina: prepara il cuore all\'emozione.',
+  '05-09': 'Il 5 governa il cambiamento. Cosa stai cambiando?',
+  '05-10': 'Non devi essere coerente con chi eri. Puoi crescere.',
+  '05-11': 'Maggio: il mondo si apre. Apri anche tu.',
+  '05-12': 'Cosa stai imparando di nuovo? Anche se ti spaventa.',
+  '05-13': 'Gemelli: parla con te stessa come parleresti con qualcuno che ami.',
+  '05-14': 'La libertà inizia nella mente. Come stai pensando oggi?',
+  '05-15': 'Non tutte le conversazioni meritano la tua energia.',
+  '05-16': 'Maggio insegna che la vita è movimento, non destinazione.',
+  '05-17': 'Cosa ti piace di te oggi? Trovalo, anche se è piccolo.',
+  '05-18': 'Il numero 5 porta avventura. Cosa stai esplorando?',
+  '05-19': 'Non rimpiangere le scelte passate. Erano giuste con quello che sapevi allora.',
+  '05-20': 'Cancro: il passato è casa, non prigione.',
+  '05-21': 'Cosa vorresti fare ma hai paura di iniziare?',
+  '05-22': 'Maggio è il mese della curiosità senza giudizio.',
+  '05-23': 'La tua storia non finisce qui. Stai ancora scrivendo.',
+  '05-24': 'Cosa ti nutre davvero? Non quello che pensi di dover nutrirti.',
+  '05-25': 'Gemelli: scrivi, parla, esprimi. Il silenzio a volte costa troppo.',
+  '05-26': 'Non devi avere tutte le risposte. Devi solo fare la prossima domanda.',
+  '05-27': 'Maggio porta luce lunga. Usala bene.',
+  '05-28': 'Cosa stai lasciando fiorire in te?',
+  '05-29': 'Il coraggio di essere se stessa è il più raro di tutti.',
+  '05-30': 'Chiudi maggio più leggera di come l\'hai iniziato.',
+  '05-31': 'Cosa hai scoperto su te stessa questo mese?',
+  '06-01': 'Cancro: senti profondamente. È un dono, non una debolezza.',
+  '06-02': 'Giugno è il mese più lungo di luce. Cosa illumina nella tua vita?',
+  '06-03': 'Il solstizio d\'estate è un invito: cosa vuoi che cresca?',
+  '06-04': 'Il numero 6 parla di armonia. Dove manca equilibrio?',
+  '06-05': 'Cancro insegna: le emozioni sono informazioni, non reazioni.',
+  '06-06': 'Cosa ti fa sentire a casa?',
+  '06-07': 'Giugno: il calore fuori invita il calore dentro.',
+  '06-08': 'Leone si avvicina: prepara la tua luce.',
+  '06-09': 'Non nascondere quello che sei. Il mondo ha bisogno di te vera.',
+  '06-10': 'Il 6 governa la cura. Chi stai curando? E chi ti cura?',
+  '06-11': 'Cancro: i confini non sono muri. Sono porte che scegli tu quando aprire.',
+  '06-12': 'Cosa vorresti che le persone che ami sapessero di te?',
+  '06-13': 'Giugno insegna: la vulnerabilità è forza.',
+  '06-14': 'Non devi essere forte ogni giorno. Puoi appoggiarti.',
+  '06-15': 'Cosa stai portando dentro che merita di uscire?',
+  '06-16': 'Il numero 6 è il numero dell\'amore. Come ti stai amando?',
+  '06-17': 'Giugno: siediti con te stessa senza agenda.',
+  '06-18': 'Cosa ti manca? Non materialmente — dentro.',
+  '06-19': 'Cancro: il passato ti ha plasmata, non ti ha fermata.',
+  '06-20': 'Leone: il tuo momento di brillare si avvicina. Preparati.',
+  '06-21': 'Cosa vorresti creare nel secondo semestre dell\'anno?',
+  '06-22': 'Non devi guadagnarti il diritto di essere felice.',
+  '06-23': 'Giugno è il mese di capire cosa conta davvero.',
+  '06-24': 'Cosa farebbe la versione più libera di te?',
+  '06-25': 'Il solstizio porta consapevolezza. Cosa vedi chiaramente ora?',
+  '06-26': 'Cancro: il tuo intuito è più affidabile di quanto pensi.',
+  '06-27': 'Cosa hai lasciato crescere senza volerlo?',
+  '06-28': 'Giugno insegna: a volte l\'azione più coraggiosa è fermarsi.',
+  '06-29': 'Non tutto quello che brilla è la strada giusta. Ascolta il cuore.',
+  '06-30': 'Chiudi giugno con una lettera a te stessa.',
+  '07-01': 'Leone: brillare non è arroganza. È responsabilità.',
+  '07-02': 'Luglio è caldo e diretto. Come il tuo cuore quando è libero.',
+  '07-03': 'Il numero 7 parla di introspezione. Cosa stai scoprendo dentro?',
+  '07-04': 'Leone insegna: sii la protagonista della tua storia.',
+  '07-05': 'Cosa ti fa sentire viva? Non in teoria — nella pratica.',
+  '07-06': 'Luglio: il sole non si scusa per la sua luce. Neanche tu.',
+  '07-07': 'Il 7 è il numero della saggezza. Cosa ha imparato il tuo anno finora?',
+  '07-08': 'Vergine si avvicina: inizia a organizzare quello che vuoi raccogliere.',
+  '07-09': 'Non aspettare di sentirti meritevole. Agisci come se lo fossi già.',
+  '07-10': 'Luglio insegna: il riposo è produttivo.',
+  '07-11': 'Leone: chi sei quando nessuno guarda? Quella è la tua vera forza.',
+  '07-12': 'Cosa stai rimandando perché non ti senti abbastanza?',
+  '07-13': 'Il numero 7 porta profondità. Cosa non hai ancora esplorato in te?',
+  '07-14': 'Luglio è il mese del coraggio creativo.',
+  '07-15': 'Non devi dimostrare niente a nessuno. Solo a te stessa.',
+  '07-16': 'Leone: ama con tutto te stesso, senza perdere te stesso.',
+  '07-17': 'Cosa ti rende fiera? Non vergognarti di dirlo.',
+  '07-18': 'Luglio: la luce più lunga è per te.',
+  '07-19': 'Il 7 governa la spiritualità. Come ti connetti con qualcosa di più grande?',
+  '07-20': 'Vergine: la perfezione non esiste. L\'eccellenza sì.',
+  '07-21': 'Cosa hai smesso di chiederti che meriteresti?',
+  '07-22': 'Luglio insegna: anche il riposo è un atto di costruzione.',
+  '07-23': 'Non devi giustificare la tua felicità.',
+  '07-24': 'Leone: esprimi. Crea. Mostra. È per questo che sei qui.',
+  '07-25': 'Cosa farebbe oggi la versione più audace di te?',
+  '07-26': 'Il numero 7 è riflessione. Scrivi senza censure.',
+  '07-27': 'Luglio porta l\'estate nel pieno. Cosa vuoi goderti?',
+  '07-28': 'Non tutto deve avere un senso subito. A volte viene dopo.',
+  '07-29': 'Vergine si prepara: cosa vuoi migliorare?',
+  '07-30': 'Chiudi luglio con gratitudine per la tua luce.',
+  '07-31': 'Cosa hai fatto questo mese di cui sei fiera?',
+  '08-01': 'Vergine: il dettaglio conta. Anche quello su te stessa.',
+  '08-02': 'Agosto è il mese del bilancio di metà anno. Dove sei rispetto a dove volevi essere?',
+  '08-03': 'Il numero 8 parla di abbondanza e potere. Cosa stai costruendo?',
+  '08-04': 'Vergine insegna: il servizio agli altri inizia dal servizio a te stessa.',
+  '08-05': 'Agosto: rallenta. Il mondo non crolla se ti fermi.',
+  '08-06': 'Bilancia si avvicina: cosa vuoi equilibrare?',
+  '08-07': 'Il numero 8 è il numero dell\'infinito. Cosa non ha limite in te?',
+  '08-08': 'Non devi fare tutto. Devi fare le cose giuste.',
+  '08-09': 'Agosto insegna: anche il riposo è produttività.',
+  '08-10': 'Vergine: analizza, ma poi agisci. L\'analisi senza azione è paura travestita.',
+  '08-11': 'Cosa stai perfezionando? E quando sarà abbastanza?',
+  '08-12': 'Il 8 governa il karma. Cosa dai al mondo torna a te.',
+  '08-13': 'Agosto è il mese di capire cosa vuoi tenere e cosa lasciare.',
+  '08-14': 'Non devi essere occupata per sentirti di valore.',
+  '08-15': 'Vergine: cura i dettagli della tua vita interiore come curi quelli esterni.',
+  '08-16': 'Bilancia: l\'equilibrio non è staticità. È movimento continuo.',
+  '08-17': 'Cosa ti pesa? È il momento di alleggerire.',
+  '08-18': 'Il numero 8 porta fiducia. Fidati del processo.',
+  '08-19': 'Agosto: le vacanze dell\'anima sono necessarie quanto quelle del corpo.',
+  '08-20': 'Non stai perdendo tempo. Stai raccogliendo esperienze.',
+  '08-21': 'Vergine insegna: il miglioramento è una pratica, non una destinazione.',
+  '08-22': 'Cosa vorresti che settembre portasse?',
+  '08-23': 'Il 8 è abbondanza — anche di consapevolezza. Cosa sai ora?',
+  '08-24': 'Agosto porta caldo e lentezza. Abitala.',
+  '08-25': 'Bilancia si avvicina: con chi vuoi essere in armonia?',
+  '08-26': 'Non aspettare la versione perfetta di te per iniziare.',
+  '08-27': 'Vergine: sei già abbastanza brava. Smettila di dubitarne.',
+  '08-28': 'Cosa hai curato questo mese?',
+  '08-29': 'Il numero 8 chiude i cicli. Cosa stai concludendo?',
+  '08-30': 'Chiudi agosto con una scelta chiara per settembre.',
+  '08-31': 'Cosa porti con te dall\'estate?',
+  '09-01': 'Bilancia: cerca l\'equilibrio, non la perfezione.',
+  '09-02': 'Settembre sa di nuovo inizio. Cosa vuoi iniziare?',
+  '09-03': 'Il numero 9 parla di completamento. Cosa stai concludendo?',
+  '09-04': 'Bilancia insegna: la giustizia inizia con te stessa.',
+  '09-05': 'Settembre: l\'aria cambia. Cambia anche tu quello che non ti serve.',
+  '09-06': 'Scorpione si avvicina: preparati alla profondità.',
+  '09-07': 'Il 9 è il numero della saggezza accumulata. Cosa sai ora che non sapevi?',
+  '09-08': 'Non devi ricominciare. Devi continuare con più consapevolezza.',
+  '09-09': 'Settembre è il mese della chiarezza dopo l\'estate.',
+  '09-10': 'Bilancia: dire la verità con grazia è un\'arte. Allenala.',
+  '09-11': 'Cosa vuoi raccogliere quest\'autunno?',
+  '09-12': 'Il numero 9 porta trasformazione. Cosa sta cambiando in te?',
+  '09-13': 'Settembre insegna: ogni fine prepara un inizio.',
+  '09-14': 'Non devi fare tutto bene subito. Fallo con intenzione.',
+  '09-15': 'Bilancia: la bellezza è un valore, non una vanità.',
+  '09-16': 'Scorpione: l\'intensità è un dono se la gestisci.',
+  '09-17': 'Cosa stai lasciando andare con l\'estate?',
+  '09-18': 'Il 9 governa la compassione. Come ti tratti nei momenti difficili?',
+  '09-19': 'Settembre è il mese del ritorno a se stesse.',
+  '09-20': 'Non rimandare quello che il tuo cuore sa già.',
+  '09-21': 'Bilancia insegna: anche il no è una forma di amore.',
+  '09-22': 'Cosa vuoi che ottobre porti?',
+  '09-23': 'Il numero 9 chiude i cerchi. Cosa è finito e cosa inizia?',
+  '09-24': 'Settembre: torna alle tue radici. Cosa ti tiene ancorata?',
+  '09-25': 'Scorpione si prepara: cosa vuoi trasformare?',
+  '09-26': 'Non hai perso tempo. Hai imparato a un ritmo diverso.',
+  '09-27': 'Bilancia: cosa scegli di vedere nella tua vita oggi?',
+  '09-28': 'Settembre insegna che la maturità è una cosa bellissima.',
+  '09-29': 'Cosa sei diventata dall\'inizio dell\'anno?',
+  '09-30': 'Chiudi settembre con una lettera di gratitudine a te stessa.',
+  '10-01': 'Scorpione: trasforma quello che fa male in forza.',
+  '10-02': 'Ottobre è il mese della profondità. Cosa c\'è sotto la superficie?',
+  '10-03': 'Il numero 10 porta nuovi inizi dopo i completamenti.',
+  '10-04': 'Scorpione insegna: la morte di qualcosa è la nascita di altro.',
+  '10-05': 'Ottobre: lascia cadere quello che non serve, come le foglie.',
+  '10-06': 'Sagittario si avvicina: cosa vuoi esplorare?',
+  '10-07': 'Il 1+0 del 10 torna all\'inizio. Cosa vuoi riiniziare?',
+  '10-08': 'Non devi tenere tutto. Alcune cose meritano di andare.',
+  '10-09': 'Ottobre è il mese dell\'onestà con se stesse.',
+  '10-10': 'Scorpione: il potere vero viene dalla vulnerabilità, non dalla durezza.',
+  '10-11': 'Cosa stai trasformando? Anche se fa paura.',
+  '10-12': 'Il numero 10 è il punto di svolta. Cosa stai decidendo?',
+  '10-13': 'Ottobre insegna: l\'oscurità ha la sua bellezza.',
+  '10-14': 'Non devi essere luminosa sempre. Anche le ombre rivelano forma.',
+  '10-15': 'Scorpione: cosa sei disposta a lasciare andare per crescere?',
+  '10-16': 'Sagittario: la libertà si prepara in silenzio.',
+  '10-17': 'Ottobre è il mese di scavare in profondità.',
+  '10-18': 'Il numero 10 porta completamento e nuovo inizio insieme.',
+  '10-19': 'Cosa hai smesso di fingere?',
+  '10-20': 'Scorpione insegna: la verità fa meno male dell\'illusione.',
+  '10-21': 'Cosa vorresti che novembre portasse?',
+  '10-22': 'Il 10 governa il coraggio delle scelte difficili.',
+  '10-23': 'Ottobre: siediti con le tue emozioni senza giudicarle.',
+  '10-24': 'Non devi capire tutto subito. A volte il senso arriva dopo.',
+  '10-25': 'Sagittario si avvicina: cosa vuoi imparare?',
+  '10-26': 'Scorpione: la tua intensità è un dono al mondo.',
+  '10-27': 'Cosa sta cambiando in te che non avevi previsto?',
+  '10-28': 'Ottobre insegna: trasforma, non distruggere.',
+  '10-29': 'Cosa porti con te verso la fine dell\'anno?',
+  '10-30': 'Chiudi ottobre con una scelta coraggiosa.',
+  '10-31': 'Cosa stai imparando sul tuo potere interiore?',
+  '11-01': 'Sagittario: punta in alto. Anche se non sai dove atterrerai.',
+  '11-02': 'Novembre è il mese della riflessione profonda.',
+  '11-03': 'Il numero 11 è il numero maestro: intuizione e rivelazione.',
+  '11-04': 'Sagittario insegna: l\'avventura più grande è quella interiore.',
+  '11-05': 'Novembre: l\'anno si avvicina alla fine. Cosa vuoi concludere?',
+  '11-06': 'Capricorno si avvicina: cosa vuoi costruire con solidità?',
+  '11-07': 'Il numero 11 porta visione. Cosa stai vedendo nella tua vita?',
+  '11-08': 'Non devi avere tutto risolto entro dicembre.',
+  '11-09': 'Novembre è il mese del coraggio tranquillo.',
+  '11-10': 'Sagittario: la verità ti libererà, anche se fa un po\' male.',
+  '11-11': 'Cosa ti ha insegnato questo anno finora?',
+  '11-12': 'Il numero 11 governa l\'illuminazione. Cosa è diventato chiaro?',
+  '11-13': 'Novembre insegna: la fine di un anno è una promessa, non una resa.',
+  '11-14': 'Non è troppo tardi. Non lo è mai davvero.',
+  '11-15': 'Sagittario: espandi la tua visione del possibile.',
+  '11-16': 'Capricorno si prepara: cosa vuoi consolidare?',
+  '11-17': 'Novembre è il mese di capire cosa vale davvero.',
+  '11-18': 'Il numero 11 è il portale. Cosa stai attraversando?',
+  '11-19': 'Cosa cambieresti se potessi? E cosa puoi cambiare davvero?',
+  '11-20': 'Sagittario insegna: ogni freccia scoccata insegna qualcosa.',
+  '11-21': 'Cosa vuoi portare nel nuovo anno?',
+  '11-22': 'Il numero 11 porta responsabilità. Cosa ti sei assunta?',
+  '11-23': 'Novembre: siediti con bilancio dell\'anno senza giudizio.',
+  '11-24': 'Non devi essere diversa. Devi essere più te.',
+  '11-25': 'Sagittario: la libertà è una pratica quotidiana.',
+  '11-26': 'Cosa hai creato quest\'anno di cui sei fiera?',
+  '11-27': 'Il numero 11 è trasformazione profonda. Dove sei cambiata?',
+  '11-28': 'Novembre insegna: la gratitudine è più potente dell\'insoddisfazione.',
+  '11-29': 'Cosa vorresti dirti a fine anno?',
+  '11-30': 'Chiudi novembre con un atto di perdono verso te stessa.',
+  '12-01': 'Capricorno: costruisci lentamente, solidamente, con intenzione.',
+  '12-02': 'Dicembre è il mese dei bilanci. Non dei rimpianti.',
+  '12-03': 'Il numero 12 porta completamento e saggezza.',
+  '12-04': 'Capricorno insegna: la pazienza è la forma più alta di fiducia.',
+  '12-05': 'Dicembre: non devi finire tutto. Devi finire le cose giuste.',
+  '12-06': 'Il solstizio d\'inverno porta la luce che torna. Come te.',
+  '12-07': 'Il numero 12 si riduce a 3: creatività e espressione. Cosa hai espresso quest\'anno?',
+  '12-08': 'Non guardare il nuovo anno con paura. Guardalo con curiosità.',
+  '12-09': 'Dicembre insegna: il silenzio dell\'inverno prepara il suono della primavera.',
+  '12-10': 'Capricorno: l\'ambizione senza cura di sé è sabotaggio.',
+  '12-11': 'Cosa ti ha sorpresa di te stessa quest\'anno?',
+  '12-12': 'Il numero 12 chiude il ciclo. Cosa stai completando?',
+  '12-13': 'Dicembre è il mese della gratitudine profonda.',
+  '12-14': 'Non confrontare il tuo anno con quello di nessun altro.',
+  '12-15': 'Capricorno: ogni scalata inizia con il primo passo. Quanti ne hai fatti?',
+  '12-16': 'Il solstizio: anche la notte più lunga finisce. Lo sapevi già.',
+  '12-17': 'Cosa vuoi lasciare qui, in questo anno?',
+  '12-18': 'Il numero 12 porta saggezza collettiva. Cosa hai imparato dagli altri?',
+  '12-19': 'Dicembre insegna: la celebrazione è parte del processo.',
+  '12-20': 'Non aspettare il 1° gennaio per sentirti nuova. Inizia adesso.',
+  '12-21': 'Capricorno: il lavoro silenzioso produce risultati reali.',
+  '12-22': 'Cosa hai costruito quest\'anno che durerà?',
+  '12-23': 'Il numero 12 è il cerchio che si chiude. Sei cresciuta.',
+  '12-24': 'Dicembre: sii grata per chi sei diventata, non solo per quello che hai fatto.',
+  '12-25': 'Cosa vuoi che resti del tuo anno?',
+  '12-26': 'Capricorno insegna: il tempo investito su di sé non è mai sprecato.',
+  '12-27': 'Non serve un anno perfetto. Serve un anno vissuto.',
+  '12-28': 'Dicembre è il mese di dirti: ce l\'hai fatta.',
+  '12-29': 'Cosa scrivi nella lettera a te stessa per l\'anno che viene?',
+  '12-30': 'Il ciclo si chiude. Sei già quella che diventerai.',
+  '12-31': 'Buon anno. Ogni giorno hai scelto te stessa. Continua a farlo.',
+};
+
+  function getQuoteForDate(key) {
+    const d = new Date(key + 'T00:00:00');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return QUOTES_BY_DATE[mm + '-' + dd] || 'Ogni giorno che scrivi è un giorno in cui hai scelto te stessa.';
+  }
+
+    const STORAGE_KEY = 'mio_diario_v1';
+  let currentDateKey = todayKey();
+  let allEntries = {};
+
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function formatDateLabel(key) {
+    const [y,m,d] = key.split('-').map(Number);
+    return new Date(y,m-1,d).toLocaleDateString('it-IT', {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  }
+
+  function loadAll() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) allEntries = JSON.parse(raw);
+    } catch(e) { allEntries = {}; }
+  }
+
+  function saveAll() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(allEntries)); } catch(e) {}
+  }
+
+  function getCurrentData() {
+    return {
+      mood: document.querySelector('.energy-dot.active')?.dataset.mood || '',
+      gratitude: [...document.querySelectorAll('.gratitude-input')].map(i => i.value),
+      selfCare: document.getElementById('selfCare').value,
+      wordOfDay: document.getElementById('wordOfDay').value,
+      lesson: document.getElementById('lesson').value,
+      intention: document.getElementById('intention').value,
+      chips: [...document.querySelectorAll('.intention-chip.active')].map(b => b.dataset.area),
+      freeWrite: document.getElementById('freeWrite').value,
+    };
+  }
+
+  function loadEntry(key) {
+    const entry = allEntries[key];
+    document.querySelectorAll('.energy-dot').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.gratitude-input').forEach((i,idx) => { i.value = entry?.gratitude?.[idx] || ''; });
+    ['selfCare','wordOfDay','lesson','intention','freeWrite'].forEach(id => {
+      document.getElementById(id).value = entry?.[id] || '';
+    });
+    document.querySelectorAll('.intention-chip').forEach(b => {
+      b.classList.toggle('active', (entry?.chips || []).includes(b.dataset.area));
+    });
+    if (entry?.mood) {
+      const btn = document.querySelector(`.energy-dot[data-mood="${entry.mood}"]`);
+      if (btn) btn.classList.add('active');
+    }
+    const q = getQuoteForDate(key);
+    const qEl = document.getElementById('moodQuote');
+    qEl.textContent = q;
+    qEl.style.display = 'block';
+    document.getElementById('dateDisplay').textContent = formatDateLabel(key);
+    document.getElementById('saveStatus').textContent = entry ? 'pagina salvata ✓' : 'nessuna modifica';
+  }
+
+  function buildStreak() {
+    const bar = document.getElementById('streakBar');
+    bar.innerHTML = '';
+    const today = todayKey();
+    let streak = 0;
+    const sorted = Object.keys(allEntries).sort().reverse();
+    for (const k of sorted) {
+      const diff = Math.round((new Date(today) - new Date(k)) / 86400000);
+      if (diff === streak) streak++;
+      else break;
+    }
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      const dot = document.createElement('div');
+      dot.className = 'streak-day' + (allEntries[k] ? ' done' : '') + (k === today ? ' today' : '');
+      dot.title = formatDateLabel(k);
+      bar.appendChild(dot);
+    }
+    if (streak > 1) {
+      const lbl = document.createElement('span');
+      lbl.className = 'streak-label';
+      lbl.textContent = `${streak} giorni`;
+      bar.appendChild(lbl);
+    }
+  }
+
+  function buildPastList() {
+    const keys = Object.keys(allEntries).sort().reverse();
+    const ps = document.getElementById('pastSection');
+    const list = document.getElementById('pastList');
+    if (keys.length > 1) {
+      ps.style.display = 'block';
+      list.innerHTML = '';
+      keys.forEach(k => {
+        const item = document.createElement('div');
+        item.className = 'past-entry-item';
+        const e = allEntries[k];
+        const preview = e.gratitude?.[0] || e.freeWrite?.substring(0,40) || '';
+        item.innerHTML = `<div><div class="entry-date-label">${formatDateLabel(k)}</div><div class="entry-preview">${preview ? preview.substring(0,50)+'…' : ''}</div></div><span class="entry-arrow">→</span>`;
+        item.addEventListener('click', () => {
+          currentDateKey = k;
+          loadEntry(k);
+          document.getElementById('pastList').classList.remove('open');
+        });
+        list.appendChild(item);
+      });
+    }
+  }
+
+  // Events
+  document.getElementById('saveBtn').addEventListener('click', () => {
+    allEntries[currentDateKey] = getCurrentData();
+    saveAll();
+    buildStreak();
+    buildPastList();
+    document.getElementById('saveStatus').textContent = 'salvata ✓ — brava.';
+    setTimeout(() => { document.getElementById('saveStatus').textContent = 'pagina salvata ✓'; }, 2500);
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    if (confirm('Vuoi davvero cancellare questa pagina?')) {
+      delete allEntries[currentDateKey];
+      saveAll();
+      loadEntry(currentDateKey);
+      buildStreak();
+      buildPastList();
+    }
+  });
+
+  document.querySelectorAll('.energy-dot').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.energy-dot').forEach(b => b.classList.remove('active'));
+      btn.classList.toggle('active');
+    });
+  });
+
+  document.querySelectorAll('.intention-chip').forEach(btn => {
+    btn.addEventListener('click', () => btn.classList.toggle('active'));
+  });
+
+  document.getElementById('pastToggle').addEventListener('click', () => {
+    document.getElementById('pastList').classList.toggle('open');
+  });
+
+  document.getElementById('prevDay').addEventListener('click', () => {
+    const [y,m,d] = currentDateKey.split('-').map(Number);
+    const dt = new Date(y,m-1,d); dt.setDate(dt.getDate()-1);
+    currentDateKey = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+    loadEntry(currentDateKey);
+  });
+
+  document.getElementById('nextDay').addEventListener('click', () => {
+    const [y,m,d] = currentDateKey.split('-').map(Number);
+    const dt = new Date(y,m-1,d); dt.setDate(dt.getDate()+1);
+    const nk = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+    currentDateKey = nk; loadEntry(currentDateKey);
+  });
+
+  [...document.querySelectorAll('textarea'), ...document.querySelectorAll('.gratitude-input')].forEach(el => {
+    el.addEventListener('input', () => { document.getElementById('saveStatus').textContent = 'modifiche non salvate…'; });
+  });
+
+  // Init
+  loadAll();
+  loadEntry(currentDateKey);
+  buildStreak();
+  buildPastList();
+</script>
+</body>
+</html>
